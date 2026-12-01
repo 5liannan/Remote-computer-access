@@ -1,0 +1,41 @@
+name: ci
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  powershell-syntax:
+    name: PowerShell syntax
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Parse every .ps1 with the AST parser
+        shell: pwsh
+        run: |
+          $errors = 0
+          $files = Get-ChildItem -Path . -Recurse -Filter '*.ps1' -File
+          foreach ($file in $files) {
+            $parseErrors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile(
+              $file.FullName, [ref]$null, [ref]$parseErrors)
+            if ($parseErrors -and $parseErrors.Count -gt 0) {
+              $errors++
+              Write-Host "::error file=$($file.FullName)::$($parseErrors[0].Message)"
+            }
+          }
+          Write-Host "Parsed $($files.Count) script(s), $errors with errors."
+          if ($errors -gt 0) { exit 1 }
+
+  markdown-links:
+    name: Markdown relative links
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check that every relative link points at a real file
+        shell: pwsh
+        run: ./.github/scripts/Test-MarkdownLinks.ps1 -Root .

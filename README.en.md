@@ -18,6 +18,16 @@ Both subprojects support:
 
 Do not expose RDP port 3389 or SSH port 22 directly to the public internet.
 
+## Requirements
+
+| Item | Requirement |
+| --- | --- |
+| Host (the machine being controlled) | Windows 10 / 11 **Pro, Enterprise, or Education** |
+| Client | Any Windows edition |
+| **Windows Home** | **Cannot host RDP**: the RDP server component does not exist and no registry change adds it. Upgrade the edition or use a different tool |
+
+Each subproject ships scripts for the host side, not just the client side. For RDP: `remote-desktop/scripts/Enable-RdpHost.ps1` prepares the host, `Test-RdpReachability.ps1` diagnoses a failed connection layer by layer, and `remote-desktop/docs/troubleshooting-connect.md` explains the verdicts.
+
 ## Repository layout
 
 ```text

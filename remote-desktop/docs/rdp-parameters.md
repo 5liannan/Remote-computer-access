@@ -7,9 +7,16 @@
 | 参数 | 示例 | 说明 |
 | --- | --- | --- |
 | `full address:s:` | `192.168.1.100` | 目标地址。可以是局域网 IP、Tailscale IP、MagicDNS 名称或域名 |
+| `full address:s:` | `192.168.1.100:13389` | 改了 RDP 端口时，地址后面直接跟 `:端口` |
 | `username:s:` | `Administrator` | 预填用户名。留空则连接时提示 |
 | `prompt for credentials:i:1` | `1` | 每次连接都提示输入密码（不依赖已保存凭据） |
 | `administrative session:i:0` | `0` | `1` 表示连接管理会话（等价于 `mstsc /admin`）。普通使用填 `0` |
+
+### `administrative session` 的副作用
+
+`administrative session:i:1` 连的是**控制台会话**，也就是对方正在用的那个桌面。连上去对方立刻被锁屏，你直接接管他的屏幕内容。只有排障需要看控制台时才对，日常远程办公必须填 `0`——否则对面的人会莫名其妙被踢下线。
+
+即使填 `0`，Windows 客户端版也只允许一个交互式会话：你连进去，本地登录的人会被挤到锁屏。这是许可限制，改参数解决不了，详见 [rdp-credentials.md](rdp-credentials.md)。
 
 ## 网络与性能（重点）
 
@@ -33,6 +40,8 @@
 | `5` | WAN（≥10 Mbps，较高延迟） |
 | `6` | **LAN（≥10 Mbps）** ← 同网段用这个 |
 | `7` | **自动探测** ← 跨网段/不确定时用这个 |
+
+> 另一种误判：`.rdp` 里**完全没有** `connection type` 这一行时，不等于写成了 `1`。缺省时由 `networkautodetect` 决定，行为和 `7` 接近。要确认手头这份文件到底怎么配的，直接打开 `.rdp` 数一遍，别凭印象。
 
 > 真实案例：把 `connection type` 写成 `1` 并同时 `networkautodetect:i:0`，等于把会话锁死在 56 kbps，表现为“延迟极高”。网络其实完全正常，改回 `7` 立刻恢复。
 
