@@ -266,10 +266,11 @@ else {
     & powercfg.exe /setactive SCHEME_CURRENT
     Write-Ok 'Standby/hibernate disabled on AC, lid close ignored, Wi-Fi at maximum performance'
 
-    # The WLAN driver's own "allow the computer to turn off this device" flag
+    # The WLAN driver's own "allow the computer to turn off this device" flag.
+    # The class key is looked up by NetCfgInstanceId, not by ifIndex: the two are
+    # different numbers and only the adapter GUID matches reliably.
     $wlanAdapters = @(Get-NetAdapter -Physical | Where-Object { $_.InterfaceDescription -match 'Wi-?Fi|Wireless|WLAN|802\.11' })
     foreach ($adapter in $wlanAdapters) {
-        $instanceKey = "HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e972-e325-11ce-bfc1-08002be10318}\$('{0:0000}' -f $adapter.ifIndex)"
         $classKey = Get-ChildItem 'HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e972-e325-11ce-bfc1-08002be10318}' -ErrorAction SilentlyContinue |
             Where-Object { (Get-ItemProperty $_.PSPath -Name NetCfgInstanceId -ErrorAction SilentlyContinue).NetCfgInstanceId -eq $adapter.InterfaceGuid }
         if ($classKey -and $PSCmdlet.ShouldProcess($adapter.Name, 'Set PnPCapabilities = 24 (never power off)')) {
